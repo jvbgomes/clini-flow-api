@@ -1,11 +1,16 @@
 const request = require('supertest');
 const app = require('../app');
-const { sequelize } = require('../models');
+const { sequelize, Patient } = require('../models');
 const jwt = require('jsonwebtoken');
 
 const fakeToken = jwt.sign({ id: 1 }, process.env.JWT_SECRET, {expiresIn: '1h'});
+const VALID_CPF = '52998224725';
 
 describe('Patient endpoints', () => {
+    beforeAll(async () => {
+        await Patient.destroy({ where: { cpf: VALID_CPF }, force: true });
+    });
+
     afterAll(async () => {
         await sequelize.close();
     });
@@ -19,7 +24,7 @@ describe('Patient endpoints', () => {
         const response = await request(app)
             .post('/patients')
             .set('Authorization', `Bearer ${fakeToken}`)
-            .send({ name: 'Test Patient', cpf: '11122233344' });
+            .send({ name: 'Test Patient', cpf: VALID_CPF });
             
         expect(response.status).toBe(201);
         expect(response.body.name).toBe('Test Patient');
