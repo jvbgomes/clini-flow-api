@@ -48,7 +48,9 @@ module.exports = {
             ]);
 
             const monthlyData = monthlyRaw.map(d => ({
-                month: new Date(d.month).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }),
+                // DATE_TRUNC returns midnight UTC; format in UTC so the label
+                // does not slip into the previous month on servers behind UTC.
+                month: new Date(d.month).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit', timeZone: 'UTC' }),
                 count: Number(d.count),
             }));
 
