@@ -104,3 +104,9 @@ Documentação Swagger: `http://localhost:3000/api-docs`
 - **Token blacklist** — logout invalida o token imediatamente
 - **Rate limiting** — 20 requests por 15 min nas rotas de auth
 - **CORS** configurável via variável de ambiente
+
+## Pendências antes de publicar
+
+- **Dependências:** o `npm audit` ainda aponta alertas moderados em `sequelize`, `swagger-jsdoc`, `sequelize-cli` e `jest`. Corrigi-los exige atualizações com mudanças incompatíveis (`npm audit fix --force`), que precisam ser testadas.
+- **Logout em memória:** os tokens revogados ficam em um `Set` na memória do processo (`utils/tokenBlacklist.js`). Eles se perdem quando o servidor reinicia e não são compartilhados entre instâncias. Precisam ir para o banco ou para um cache compartilhado.
+- **Fuso dos contadores do dashboard:** "consultas hoje" e "próximas da semana" usam o fuso do servidor (`controllers/dashboardController.js`). Num servidor em UTC, o dia vira às 21h no horário de Brasília. Os limites do dia devem ser calculados no fuso da clínica.
